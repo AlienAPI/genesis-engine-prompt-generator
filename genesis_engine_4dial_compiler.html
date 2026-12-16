@@ -248,6 +248,7 @@
             <option value="generic">Generic / Any Model (protocol.html only)</option>
             <option value="grok">Grok (grok.com - avoid bracket wrappers &amp; guessed norms)</option>
             <option value="luna">GPT Luna (DuckDuckGo AI Mode - keep low-band prose plain)</option>
+            <option value="gemini">Gemini (Incognito Chrome / Search AI Mode - shop intuition + UNKNOWNs)</option>
           </select>
           <div class="hint">Appends Layer 3 adapter reference when a specific model quirk profile is selected.</div>
         </div>
@@ -469,6 +470,7 @@
       if (target === "luna") {
         return "MODEL_ADAPTER (GPT Luna): " + MODEL_NOTES_URL + " - Keep low-band explanations concrete and everyday first; pair practical units with SI units and UNKNOWN tags.";
       }
+      if (target === "gemini") { return "MODEL_ADAPTER (Gemini): " + MODEL_NOTES_URL + " - Lead with shop intuition and UNKNOWN tags with paired imperial and SI units; inline reference markers are surface artifacts."; }
       return "MODEL_ADAPTER: Generic (" + MODEL_NOTES_URL + ")";
     }
 
