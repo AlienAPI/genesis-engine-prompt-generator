@@ -1,0 +1,693 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Genesis Engine — 4-Dial NLP3 Compiler (AlienAPI)</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #000000;
+      --panel: #090c0a;
+      --border: #1f3b29;
+      --accent: #00ff66;
+      --accent-dim: #00b84a;
+      --text: #f3f6f4;
+      --muted: #9eb3a5;
+      --warn: #ffcc00;
+      --err: #ff4d4d;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      font-size: 14px;
+      line-height: 1.5;
+      padding: 16px;
+    }
+
+    .wrap {
+      max-width: 1120px;
+      margin: 0 auto;
+    }
+
+    header {
+      border: 1px solid var(--accent);
+      background: var(--panel);
+      padding: 16px 20px;
+      margin-bottom: 16px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 1.25rem;
+      color: var(--accent);
+    }
+
+    header .meta {
+      color: var(--muted);
+      font-size: 0.85rem;
+    }
+
+    header a {
+      color: var(--accent);
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+
+    .card {
+      border: 1px solid var(--border);
+      background: var(--panel);
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+
+    .card h2 {
+      margin: 0 0 12px 0;
+      font-size: 1rem;
+      color: var(--accent);
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 6px;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 6px;
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    .hint {
+      color: var(--muted);
+      font-size: 0.8rem;
+      margin-top: 4px;
+    }
+
+    input[type="text"],
+    select,
+    textarea {
+      width: 100%;
+      background: #000000;
+      color: var(--text);
+      border: 1px solid #355e44;
+      padding: 8px 10px;
+      font-family: inherit;
+      font-size: 0.9rem;
+    }
+
+    input[type="text"]:focus,
+    select:focus,
+    textarea:focus {
+      outline: 2px solid var(--accent);
+      outline-offset: 1px;
+    }
+
+    textarea {
+      min-height: 84px;
+      resize: vertical;
+    }
+
+    textarea.out-box {
+      min-height: 260px;
+      color: var(--accent);
+      border-color: var(--accent-dim);
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .dial-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 4px;
+    }
+
+    .val-pill {
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    button {
+      background: #000000;
+      color: var(--accent);
+      border: 1px solid var(--accent);
+      padding: 8px 12px;
+      font-family: inherit;
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    button:hover,
+    button:focus {
+      background: var(--accent);
+      color: #000000;
+    }
+
+    button.secondary {
+      color: var(--text);
+      border-color: #5b7866;
+    }
+
+    button.secondary:hover,
+    button.secondary:focus {
+      background: var(--text);
+      color: #000000;
+    }
+
+    .diag-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+
+    .diag-item {
+      padding: 8px 10px;
+      margin-bottom: 8px;
+      border-left: 4px solid var(--accent);
+      background: #030604;
+      font-size: 0.85rem;
+    }
+
+    .diag-item.warn {
+      border-left-color: var(--warn);
+      color: #ffe885;
+    }
+
+    .diag-item.err {
+      border-left-color: var(--err);
+      color: #ff9e9e;
+    }
+
+    .status-bar {
+      min-height: 20px;
+      color: var(--accent);
+      font-size: 0.85rem;
+      margin-top: 8px;
+    }
+
+    .file-input-hidden {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <h1>GENESIS ENGINE // 4-DIAL NLP3 COMPILER (LAYER 1)</h1>
+        <div class="meta">
+          Formula: NLP3 = NLP1 x NLP2 &middot;
+          <a href="./index.html">Launcher</a> &middot;
+          <a href="./protocol.html">Protocol (Layer 2)</a> &middot;
+          <a href="./model-notes.html">Model Notes (Layer 3)</a>
+        </div>
+      </div>
+      <div class="meta" id="bandLabel">Target Band: Millwright / 7th Grade (50%)</div>
+    </header>
+
+    <section class="card">
+      <h2>0. Source Intent (NLP1), Target Adapter &amp; Comprehension Dial</h2>
+      <div class="grid-2">
+        <div>
+          <label for="topicInput">Core Problem / Subject</label>
+          <input type="text" id="topicInput" value="Sizing static pressure and airflow without tearing fabric seams" />
+          <div class="hint">State the physical, cognitive, or system task directly.</div>
+        </div>
+        <div>
+          <label for="modelTarget">Target Model Adapter (Layer 3)</label>
+          <select id="modelTarget">
+            <option value="generic">Generic / Any Model (protocol.html only)</option>
+            <option value="grok">Grok (grok.com - avoid bracket wrappers &amp; guessed norms)</option>
+            <option value="luna">GPT Luna (DuckDuckGo AI Mode - keep low-band prose plain)</option>
+          </select>
+          <div class="hint">Appends Layer 3 adapter reference when a specific model quirk profile is selected.</div>
+        </div>
+      </div>
+      <div class="grid-2">
+        <div>
+          <div class="dial-row">
+            <label for="compSlider" style="margin:0;">Comprehension Level (0% ELI5 to 100% Ph.D.)</label>
+            <span class="val-pill" id="compVal">50%</span>
+          </div>
+          <input type="range" id="compSlider" min="0" max="100" value="50" />
+          <div class="btn-row">
+            <button type="button" class="secondary" onclick="setComprehension(15)">ELI5 (15%)</button>
+            <button type="button" class="secondary" onclick="setComprehension(50)">Millwright (50%)</button>
+            <button type="button" class="secondary" onclick="setComprehension(75)">Generalist (75%)</button>
+            <button type="button" class="secondary" onclick="setComprehension(95)">Formal (95%)</button>
+          </div>
+        </div>
+        <div>
+          <label for="nlp1Input">Raw Input / Constraints (NLP1)</label>
+          <textarea id="nlp1Input">Invert pressure-head relationship, check safety margin before over-pressurizing, and map behavior to an auditable rule chain.</textarea>
+        </div>
+      </div>
+    </section>
+
+    <section class="grid-2">
+      <div class="card">
+        <h2>Dial 1: ASD-STE100 Discipline</h2>
+        <div class="dial-row">
+          <label for="steSlider" style="margin:0;">Controlled Language &amp; 80% Rule</label>
+          <span class="val-pill" id="steVal">65%</span>
+        </div>
+        <input type="range" id="steSlider" min="0" max="100" value="65" />
+        <div class="hint">Higher value enforces shorter sentences, active verbs, and domain lexicon headroom (100% minus STE%).</div>
+      </div>
+
+      <div class="card">
+        <h2>Dial 2: Prose As Poetry (IN -&gt; MAP -&gt; OUT)</h2>
+        <div class="dial-row">
+          <label for="poetrySlider" style="margin:0;">Cadence &amp; Structural Compression</label>
+          <span class="val-pill" id="poetryVal">55%</span>
+        </div>
+        <input type="range" id="poetrySlider" min="0" max="100" value="55" />
+        <div class="hint">Sharpens stanza rhythm, explicit IN -&gt; MAP -&gt; OUT stages, and RPN stack discipline.</div>
+      </div>
+
+      <div class="card">
+        <h2>Dial 3: Zebu Cards / NLP3 Operators</h2>
+        <div class="dial-row">
+          <label for="zebuSlider" style="margin:0;">Operator &amp; Polarity Coupling</label>
+          <span class="val-pill" id="zebuVal">50%</span>
+        </div>
+        <input type="range" id="zebuSlider" min="0" max="100" value="50" />
+        <div class="hint">Controls how strongly triadic/polar contrast operators shape the compiled prompt.</div>
+      </div>
+
+      <div class="card">
+        <h2>Dial 4: Cross-Domain Comparatives (IWM)</h2>
+        <div class="dial-row">
+          <label for="iwmSlider" style="margin:0;">Isomorphic Transfer Width</label>
+          <span class="val-pill" id="iwmVal">60%</span>
+        </div>
+        <input type="range" id="iwmSlider" min="0" max="100" value="60" />
+        <div class="hint">Maps structural invariants across unrelated domains without inventing false equivalences.</div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>G.E.T. Limit Diagnostics</h2>
+      <ul class="diag-list" id="diagList"></ul>
+    </section>
+
+    <section class="card">
+      <h2>Compiled NLP2 ExplicitPrompt Output</h2>
+      <textarea id="nlp2Output" class="out-box" readonly></textarea>
+      <div class="btn-row">
+        <button type="button" onclick="copyNLP2()">Copy NLP2 Prompt</button>
+        <button type="button" onclick="downloadNLP2()">Download .txt</button>
+        <button type="button" class="secondary" onclick="compileAll()">Recompile Now</button>
+      </div>
+      <div class="status-bar" id="statusBar" role="status" aria-live="polite"></div>
+    </section>
+
+    <section class="card">
+      <h2>Presets (localStorage + JSON Backup)</h2>
+      <div class="grid-2">
+        <div>
+          <label for="presetName">Preset Name</label>
+          <input type="text" id="presetName" placeholder="e.g. Blower Pressure Audit" />
+        </div>
+        <div>
+          <label for="presetSelect">Saved Presets</label>
+          <select id="presetSelect" onchange="loadSelectedPreset()">
+            <option value="">-- Select a saved preset --</option>
+          </select>
+        </div>
+      </div>
+      <div class="btn-row">
+        <button type="button" onclick="savePreset()">Save Preset</button>
+        <button type="button" class="secondary" onclick="loadSelectedPreset()">Load Selected</button>
+        <button type="button" class="secondary" onclick="deleteSelectedPreset()">Delete Selected</button>
+        <button type="button" class="secondary" onclick="exportPresetsJSON()">Export JSON</button>
+        <button type="button" class="secondary" onclick="triggerImportJSON()">Import JSON</button>
+        <input type="file" id="importFileInput" class="file-input-hidden" accept=".json,application/json" onchange="handleImportJSON(event)" />
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "alienapi_genesis_4dial_presets_v2";
+    const PROTOCOL_URL = "https://alienapi.github.io/genesis-engine-prompt-generator/protocol.html";
+    const MODEL_NOTES_URL = "https://alienapi.github.io/genesis-engine-prompt-generator/model-notes.html";
+
+    function getState() {
+      return {
+        topic: document.getElementById("topicInput").value.trim(),
+        modelTarget: document.getElementById("modelTarget").value,
+        nlp1: document.getElementById("nlp1Input").value.trim(),
+        comp: Number(document.getElementById("compSlider").value),
+        ste: Number(document.getElementById("steSlider").value),
+        poetry: Number(document.getElementById("poetrySlider").value),
+        zebu: Number(document.getElementById("zebuSlider").value),
+        iwm: Number(document.getElementById("iwmSlider").value)
+      };
+    }
+
+    function applyState(s) {
+      if (!s) return;
+      document.getElementById("topicInput").value = s.topic || "";
+      document.getElementById("modelTarget").value = s.modelTarget || "generic";
+      document.getElementById("nlp1Input").value = s.nlp1 || "";
+      document.getElementById("compSlider").value = clamp(Number(s.comp ?? 50), 0, 100);
+      document.getElementById("steSlider").value = clamp(Number(s.ste ?? 65), 0, 100);
+      document.getElementById("poetrySlider").value = clamp(Number(s.poetry ?? 55), 0, 100);
+      document.getElementById("zebuSlider").value = clamp(Number(s.zebu ?? 50), 0, 100);
+      document.getElementById("iwmSlider").value = clamp(Number(s.iwm ?? 60), 0, 100);
+      compileAll();
+    }
+
+    function clamp(n, min, max) {
+      if (Number.isNaN(n)) return min;
+      return Math.max(min, Math.min(max, n));
+    }
+
+    function getBandName(comp) {
+      if (comp < 30) return "ELI5 / Concrete Everyday (" + comp + "%)";
+      if (comp < 65) return "Millwright / 7th Grade Operational (" + comp + "%)";
+      if (comp < 88) return "High-Brow Generalist / Systems (" + comp + "%)";
+      return "Formal Specialist / First-Principles (" + comp + "%)";
+    }
+
+    function setComprehension(val) {
+      const c = clamp(val, 0, 100);
+      document.getElementById("compSlider").value = c;
+      if (c < 30) {
+        document.getElementById("steSlider").value = clamp(Math.round(35 + c * 0.35), 0, 100);
+        document.getElementById("poetrySlider").value = clamp(Math.round(25 + c * 0.4), 0, 100);
+      } else {
+        document.getElementById("steSlider").value = clamp(Math.round(45 + c * 0.4), 0, 100);
+        document.getElementById("poetrySlider").value = clamp(Math.round(35 + c * 0.5), 0, 100);
+      }
+      document.getElementById("zebuSlider").value = clamp(Math.round(30 + c * 0.45), 0, 100);
+      document.getElementById("iwmSlider").value = clamp(Math.round(40 + c * 0.4), 0, 100);
+      compileAll();
+    }
+
+    function runDiagnostics(s) {
+      const checks = [];
+      const lexiconHeadroom = 100 - s.ste;
+
+      if (s.ste > 92) {
+        checks.push({
+          level: "err",
+          text: "Lexical Brittleness (STE = " + s.ste + "% above 92%): Over-constraining vocabulary starves nuance and forces awkward phrasing."
+        });
+      } else if (lexiconHeadroom < 15) {
+        checks.push({
+          level: "warn",
+          text: "Tight Lexicon Headroom (" + lexiconHeadroom + "% left): Keep specialist terms minimal and explicit."
+        });
+      } else {
+        checks.push({
+          level: "ok",
+          text: "80% / Lexicon Headroom OK: STE is " + s.ste + "% with " + lexiconHeadroom + "% domain headroom."
+        });
+      }
+
+      if (s.zebu > 80 && s.iwm < 30) {
+        checks.push({
+          level: "warn",
+          text: "Unanchored Operator Drift: High Zebu operator dial (" + s.zebu + "%) with low IWM cross-domain grounding (" + s.iwm + "%)."
+        });
+      } else {
+        checks.push({
+          level: "ok",
+          text: "Operator-to-Domain Coupling OK: Zebu (" + s.zebu + "%) and IWM (" + s.iwm + "%) stay within working coupling."
+        });
+      }
+
+      if (s.poetry > 85 && s.ste > 85) {
+        checks.push({
+          level: "warn",
+          text: "High Compression Tension: Both Poetry (" + s.poetry + "%) and STE (" + s.ste + "%) are high; verify clarity on edge cases."
+        });
+      } else {
+        checks.push({
+          level: "ok",
+          text: "Structural Cadence Balanced: Poetry (" + s.poetry + "%) and STE (" + s.ste + "%) remain readable."
+        });
+      }
+
+      return checks;
+    }
+
+    function getModelAdapterLine(target) {
+      if (target === "grok") {
+        return "MODEL_ADAPTER (Grok): " + MODEL_NOTES_URL + " - Omit outer bracket wrappers and placeholder footers; mark missing dimensions or blower curves as UNKNOWN.";
+      }
+      if (target === "luna") {
+        return "MODEL_ADAPTER (GPT Luna): " + MODEL_NOTES_URL + " - Keep low-band explanations concrete and everyday first; pair practical units with SI units and UNKNOWN tags.";
+      }
+      return "MODEL_ADAPTER: Generic (" + MODEL_NOTES_URL + ")";
+    }
+
+    function buildNLP2(s) {
+      const topic = s.topic || "UNKNOWN_SUBJECT";
+      const nlp1 = s.nlp1 || "UNKNOWN_NLP1_CONSTRAINTS";
+      const band = getBandName(s.comp);
+      const adapterLine = getModelAdapterLine(s.modelTarget);
+
+      const lines = [
+        "EXPLICIT_PROMPT // NLP3 = NLP1 x NLP2",
+        "PROTOCOL_REF: " + PROTOCOL_URL + " (Book/Index: https://IsoMorphicWordsAndMaths.com)",
+        adapterLine,
+        "TARGET_BAND: " + band,
+        "SUBJECT: " + topic,
+        "DIALS: STE=" + s.ste + "% | POETRY=" + s.poetry + "% | ZEBU=" + s.zebu + "% | IWM=" + s.iwm + "%",
+        "",
+        "CORE_FLOOR (if offline to links):",
+        "- Mark missing specs/numbers as UNKNOWN; state explicit units on all values and symbols; spell out comparisons in words; no outer bracket wrappers.",
+        "- Structure response as IN (facts and unknowns), MAP (inversion and rule chain), and OUT (conditional result, checks, and IWM parallel).",
+        "",
+        "NLP1_INPUT:",
+        nlp1
+      ];
+
+      return lines.join("\n");
+    }
+
+    function compileAll() {
+      const s = getState();
+      document.getElementById("compVal").textContent = s.comp + "%";
+      document.getElementById("steVal").textContent = s.ste + "%";
+      document.getElementById("poetryVal").textContent = s.poetry + "%";
+      document.getElementById("zebuVal").textContent = s.zebu + "%";
+      document.getElementById("iwmVal").textContent = s.iwm + "%";
+      document.getElementById("bandLabel").textContent = "Target Band: " + getBandName(s.comp);
+
+      const diagList = document.getElementById("diagList");
+      diagList.innerHTML = "";
+      const checks = runDiagnostics(s);
+      checks.forEach(function (item) {
+        const li = document.createElement("li");
+        li.className = "diag-item" + (item.level === "warn" ? " warn" : item.level === "err" ? " err" : "");
+        li.textContent = item.text;
+        diagList.appendChild(li);
+      });
+
+      document.getElementById("nlp2Output").value = buildNLP2(s);
+    }
+
+    function setStatus(msg) {
+      document.getElementById("statusBar").textContent = msg;
+    }
+
+    function copyNLP2() {
+      const outEl = document.getElementById("nlp2Output");
+      const text = outEl.value;
+      if (!text) {
+        setStatus("Nothing to copy.");
+        return;
+      }
+
+      if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+        navigator.clipboard.writeText(text).then(function () {
+          setStatus("Copied NLP2 prompt to clipboard.");
+        }).catch(function () {
+          fallbackCopy(outEl);
+        });
+      } else {
+        fallbackCopy(outEl);
+      }
+    }
+
+    function fallbackCopy(el) {
+      el.focus();
+      el.select();
+      try {
+        document.execCommand("copy");
+        setStatus("Copied NLP2 prompt to clipboard.");
+      } catch (e) {
+        setStatus("Select and copy manually from the output box.");
+      }
+    }
+
+    function downloadNLP2() {
+      const text = document.getElementById("nlp2Output").value || "";
+      const blob = new Blob([text], { type: "text/plain;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "genesis_engine_nlp2_prompt.txt";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      setStatus("Downloaded genesis_engine_nlp2_prompt.txt");
+    }
+
+    function readPresets() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        const parsed = raw ? JSON.parse(raw) : {};
+        return parsed && typeof parsed === "object" ? parsed : {};
+      } catch (e) {
+        return {};
+      }
+    }
+
+    function writePresets(presets, selectedName) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(presets));
+      refreshPresetDropdown(selectedName);
+    }
+
+    function refreshPresetDropdown(selectedName) {
+      const select = document.getElementById("presetSelect");
+      const presets = readPresets();
+      const names = Object.keys(presets).sort();
+      select.innerHTML = '<option value="">-- Select a saved preset --</option>';
+      names.forEach(function (name) {
+        const opt = document.createElement("option");
+        opt.value = name;
+        opt.textContent = name;
+        if (selectedName && selectedName === name) {
+          opt.selected = true;
+        }
+        select.appendChild(opt);
+      });
+    }
+
+    function savePreset() {
+      const nameInput = document.getElementById("presetName");
+      const selectVal = document.getElementById("presetSelect").value;
+      const name = (nameInput.value || selectVal || "").trim();
+      if (!name) {
+        setStatus("Enter a preset name before saving.");
+        return;
+      }
+      const presets = readPresets();
+      presets[name] = getState();
+      writePresets(presets, name);
+      nameInput.value = name;
+      setStatus("Saved preset: " + name);
+    }
+
+    function loadSelectedPreset() {
+      const name = document.getElementById("presetSelect").value;
+      if (!name) return;
+      const presets = readPresets();
+      if (!presets[name]) {
+        setStatus("Preset not found: " + name);
+        return;
+      }
+      document.getElementById("presetName").value = name;
+      applyState(presets[name]);
+      setStatus("Loaded preset: " + name);
+    }
+
+    function deleteSelectedPreset() {
+      const select = document.getElementById("presetSelect");
+      const name = select.value;
+      if (!name) {
+        setStatus("Select a preset to delete.");
+        return;
+      }
+      const presets = readPresets();
+      delete presets[name];
+      writePresets(presets);
+      setStatus("Deleted preset: " + name);
+    }
+
+    function exportPresetsJSON() {
+      const presets = readPresets();
+      const blob = new Blob([JSON.stringify(presets, null, 2)], { type: "application/json;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "genesis_engine_4dial_presets.json";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      setStatus("Exported presets JSON.");
+    }
+
+    function triggerImportJSON() {
+      document.getElementById("importFileInput").value = "";
+      document.getElementById("importFileInput").click();
+    }
+
+    function handleImportJSON(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        try {
+          const imported = JSON.parse(String(e.target.result || "{}"));
+          if (!imported || typeof imported !== "object") {
+            setStatus("Invalid JSON preset structure.");
+            return;
+          }
+          const current = readPresets();
+          const merged = Object.assign({}, current, imported);
+          writePresets(merged);
+          setStatus("Imported presets from " + file.name);
+        } catch (err) {
+          setStatus("Could not parse JSON file.");
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    ["topicInput", "modelTarget", "nlp1Input", "compSlider", "steSlider", "poetrySlider", "zebuSlider", "iwmSlider"].forEach(function (id) {
+      const el = document.getElementById(id);
+      el.addEventListener("input", compileAll);
+      el.addEventListener("change", compileAll);
+    });
+
+    refreshPresetDropdown();
+    compileAll();
+  </script>
+</body>
+</html>
