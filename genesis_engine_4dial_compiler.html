@@ -1,0 +1,991 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Genesis Engine // 4-Dial Prompt Compiler (NLP3 = NLP1 × NLP2)</title>
+<style>
+  :root {
+    --bg: #000000;
+    --panel: #080c08;
+    --panel-alt: #0d140d;
+    --border: #1e3b1e;
+    --border-bright: #39ff14;
+    --text: #e8f5e8;
+    --text-dim: #88a888;
+    --neon: #39ff14;
+    --amber: #ffb000;
+    --danger: #ff3b3b;
+    --cyan: #00f0ff;
+    --font-mono: "Consolas", "SFMono-Regular", "Liberation Mono", Menlo, monospace;
+    --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  }
+
+  * {
+    box-sizing: border-box;
+  }
+
+  body {
+    margin: 0;
+    padding: 0;
+    background-color: var(--bg);
+    color: var(--text);
+    font-family: var(--font-mono);
+    line-height: 1.5;
+  }
+
+  header {
+    border-bottom: 1px solid var(--border-bright);
+    padding: 16px 24px;
+    background: #040804;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .brand-title {
+    font-size: 1.2rem;
+    font-weight: 700;
+    color: var(--neon);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  .brand-sub {
+    font-size: 0.8rem;
+    color: var(--text-dim);
+  }
+
+  .status-pill {
+    padding: 4px 10px;
+    border: 1px solid var(--neon);
+    color: var(--neon);
+    font-size: 0.75rem;
+    background: rgba(57, 255, 20, 0.08);
+  }
+
+  .container {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 20px;
+    display: grid;
+    grid-template-columns: 1.15fr 0.85fr;
+    gap: 20px;
+  }
+
+  @media (max-width: 1024px) {
+    .container {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    padding: 18px;
+    margin-bottom: 18px;
+  }
+
+  .card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 10px;
+    margin-bottom: 14px;
+    gap: 10px;
+  }
+
+  .card-title {
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: var(--neon);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+
+  .badge {
+    font-size: 0.72rem;
+    padding: 2px 8px;
+    border: 1px solid var(--border-bright);
+    color: var(--neon);
+  }
+
+  .badge-warn {
+    border-color: var(--amber);
+    color: var(--amber);
+  }
+
+  .badge-danger {
+    border-color: var(--danger);
+    color: var(--danger);
+  }
+
+  label {
+    display: block;
+    font-size: 0.82rem;
+    color: var(--text);
+    margin-bottom: 6px;
+  }
+
+  input[type="text"],
+  textarea,
+  select {
+    width: 100%;
+    background: #020402;
+    color: var(--text);
+    border: 1px solid var(--border);
+    padding: 10px;
+    font-family: var(--font-mono);
+    font-size: 0.85rem;
+  }
+
+  input[type="text"]:focus,
+  textarea:focus,
+  select:focus {
+    outline: none;
+    border-color: var(--neon);
+  }
+
+  textarea {
+    min-height: 92px;
+    resize: vertical;
+  }
+
+  .slider-block {
+    background: var(--panel-alt);
+    border: 1px solid var(--border);
+    padding: 12px 14px;
+    margin-bottom: 12px;
+  }
+
+  .slider-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 6px;
+    gap: 8px;
+  }
+
+  .slider-name {
+    font-weight: 700;
+    font-size: 0.86rem;
+    color: var(--text);
+  }
+
+  .slider-val {
+    font-weight: 700;
+    color: var(--neon);
+    font-size: 0.9rem;
+  }
+
+  input[type="range"] {
+    width: 100%;
+    accent-color: var(--neon);
+    cursor: pointer;
+    margin: 6px 0;
+  }
+
+  .slider-meta {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.74rem;
+    color: var(--text-dim);
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .btn-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 10px;
+  }
+
+  button {
+    background: #061006;
+    color: var(--neon);
+    border: 1px solid var(--neon);
+    padding: 7px 12px;
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    cursor: pointer;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    transition: background 0.15s, color 0.15s;
+  }
+
+  button:hover {
+    background: var(--neon);
+    color: #000000;
+    font-weight: 700;
+  }
+
+  button.secondary {
+    border-color: var(--border-bright);
+    color: var(--text);
+  }
+
+  button.secondary:hover {
+    background: var(--text);
+    color: #000000;
+  }
+
+  button.warn {
+    border-color: var(--amber);
+    color: var(--amber);
+  }
+
+  button.warn:hover {
+    background: var(--amber);
+    color: #000000;
+  }
+
+  .preset-grid {
+    display: grid;
+    grid-template-columns: 1fr auto auto auto;
+    gap: 8px;
+    align-items: center;
+    margin-top: 10px;
+  }
+
+  @media (max-width: 640px) {
+    .preset-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .diag-item {
+    border-left: 3px solid var(--neon);
+    background: #050a05;
+    padding: 8px 12px;
+    margin-bottom: 8px;
+    font-size: 0.8rem;
+  }
+
+  .diag-item.warn {
+    border-left-color: var(--amber);
+  }
+
+  .diag-item.danger {
+    border-left-color: var(--danger);
+  }
+
+  .diag-title {
+    font-weight: 700;
+    margin-bottom: 2px;
+  }
+
+  pre.output-box {
+    background: #020402;
+    border: 1px solid var(--border);
+    padding: 14px;
+    font-size: 0.8rem;
+    color: var(--text);
+    white-space: pre-wrap;
+    word-break: break-word;
+    max-height: 360px;
+    overflow-y: auto;
+    margin: 0;
+  }
+
+  .preview-box {
+    background: #040904;
+    border: 1px solid var(--border-bright);
+    padding: 14px;
+    font-size: 0.84rem;
+    color: var(--text);
+    white-space: pre-wrap;
+  }
+
+  .grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  @media (max-width: 640px) {
+    .grid-2 {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .toast {
+    position: fixed;
+    bottom: 18px;
+    right: 18px;
+    background: #000000;
+    border: 1px solid var(--neon);
+    color: var(--neon);
+    padding: 10px 16px;
+    font-size: 0.82rem;
+    display: none;
+    z-index: 999;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <div class="brand-title">Genesis Engine // 4-Dial Prompt Compiler</div>
+    <div class="brand-sub">IsoMorphic Words &amp; Maths (IWM) &bull; General Engineering Theory (G.E.T.) &bull; NLP3 = NLP1 &times; NLP2</div>
+  </div>
+  <div class="status-pill" id="sysStatus">STANDALONE OFFLINE RUNTIME // ZERO EXTERNAL CALLS</div>
+</header>
+
+<div class="container">
+  <!-- LEFT COLUMN: INPUTS, PRESETS & 4 DIALS -->
+  <div>
+    <!-- MASTER COMPREHENSION & PRESET MANAGER -->
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">0. Resolution Preset &amp; Memory Bank</span>
+        <span class="badge" id="overrideBadge">SYNCED TO RESOLUTION</span>
+      </div>
+
+      <div class="slider-block">
+        <div class="slider-top">
+          <span class="slider-name">Comprehension Level (Target Resolution Scale)</span>
+          <span class="slider-val"><span id="compVal">65</span>% &mdash; <span id="compLabel">High-Brow Generalist</span></span>
+        </div>
+        <input type="range" id="compSlider" min="0" max="100" value="65" />
+        <div class="slider-meta">
+          <span>0% ELI5</span>
+          <span>35% 7th Grade / Millwright</span>
+          <span>65% High-Brow Generalist</span>
+          <span>95% Ph.D. / Formal</span>
+        </div>
+        <div class="btn-row">
+          <button type="button" class="secondary" onclick="setCompPreset(10)">ELI5 (10%)</button>
+          <button type="button" class="secondary" onclick="setCompPreset(35)">7th Grade / Shop (35%)</button>
+          <button type="button" class="secondary" onclick="setCompPreset(65)">High-Brow (65%)</button>
+          <button type="button" class="secondary" onclick="setCompPreset(95)">Ph.D. Formal (95%)</button>
+          <button type="button" onclick="syncDialsToComp()">Sync Dials to Level</button>
+        </div>
+      </div>
+
+      <label for="presetName">Save / Load Local Configuration Presets (Browser LocalStorage + JSON Export)</label>
+      <div class="preset-grid">
+        <input type="text" id="presetName" placeholder="Preset name (e.g., Millwright_STE80, Monograph_S4)" />
+        <button type="button" onclick="savePreset()">Save Preset</button>
+        <button type="button" class="secondary" onclick="exportPresetsJSON()">Export JSON</button>
+        <button type="button" class="secondary" onclick="document.getElementById('importFile').click()">Import JSON</button>
+      </div>
+      <input type="file" id="importFile" accept=".json" style="display:none" onchange="importPresetsJSON(event)" />
+
+      <div class="preset-grid" style="margin-top:8px;">
+        <select id="savedPresetsSelect">
+          <option value="">-- Select Saved or Built-In Preset --</option>
+        </select>
+        <button type="button" onclick="loadSelectedPreset()">Load</button>
+        <button type="button" class="warn" onclick="deleteSelectedPreset()">Delete</button>
+        <button type="button" class="secondary" onclick="resetFactoryDefaults()">Factory Reset</button>
+      </div>
+    </div>
+
+    <!-- FOUR ORTHOGONAL DIALS -->
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">1–4. Orthogonal Impedance Dials</span>
+        <span class="badge">G.E.T. ORTHOGONAL CORE</span>
+      </div>
+
+      <!-- DIAL 1 -->
+      <div class="slider-block">
+        <div class="slider-top">
+          <span class="slider-name">Dial 1: ASD-STE100 Syntactic Discipline</span>
+          <span class="slider-val"><span id="d1Val">75</span>%</span>
+        </div>
+        <input type="range" id="dial1" min="0" max="100" value="75" oninput="onManualDial()" />
+        <div class="slider-meta">
+          <span id="d1Headroom">Domain Noun Headroom: 25%</span>
+          <span>Active Voice &bull; Condition-First &bull; 1 Word = 1 Meaning</span>
+        </div>
+        <div class="grid-2" style="margin-top:8px; align-items:center;">
+          <div>
+            <select id="domainLexicon" onchange="compileAll()">
+              <option value="General Systems">Domain Lexicon: General Systems</option>
+              <option value="Aerospace & Mechanics">Domain Lexicon: Aerospace &amp; Mechanics</option>
+              <option value="Electronics & Physics (R, C, L)">Domain Lexicon: Electronics &amp; Physics (R, C, L)</option>
+              <option value="Software, AI & RPN Stack">Domain Lexicon: Software, AI &amp; RPN Stack</option>
+              <option value="Law, Policy & Governance">Domain Lexicon: Law, Policy &amp; Governance</option>
+              <option value="Somatic & Cognitive Training">Domain Lexicon: Somatic &amp; Cognitive Training</option>
+            </select>
+          </div>
+          <div style="text-align:right;">
+            <button type="button" onclick="snapSTE80()">Snap 80% Karpathy/Roemmele Rule</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- DIAL 2 -->
+      <div class="slider-block">
+        <div class="slider-top">
+          <span class="slider-name">Dial 2: Prose As Poetry (Cadence &amp; Compression)</span>
+          <span class="slider-val"><span id="d2Val">75</span>%</span>
+        </div>
+        <input type="range" id="dial2" min="0" max="100" value="75" oninput="onManualDial()" />
+        <div class="slider-meta">
+          <span>0% Flat Prose</span>
+          <span>50% Balanced Cadence</span>
+          <span>100% Aphoristic / IN&rarr;MAP&rarr;OUT Meter</span>
+        </div>
+      </div>
+
+      <!-- DIAL 3 -->
+      <div class="slider-block">
+        <div class="slider-top">
+          <span class="slider-name">Dial 3: Zebu Cards / NLP3 Frame Operators</span>
+          <span class="slider-val"><span id="d3Val">50</span>%</span>
+        </div>
+        <input type="range" id="dial3" min="0" max="100" value="50" oninput="onManualDial()" />
+        <div class="slider-meta">
+          <span>0% Literal</span>
+          <span>50% Dual-Use Presupposition</span>
+          <span>100% Deep Milton / Somatic Reframe</span>
+        </div>
+      </div>
+
+      <!-- DIAL 4 -->
+      <div class="slider-block">
+        <div class="slider-top">
+          <span class="slider-name">Dial 4: Cross-Domain Comparatives (IWM Width)</span>
+          <span class="slider-val"><span id="d4Val">80</span>%</span>
+        </div>
+        <input type="range" id="dial4" min="0" max="100" value="80" oninput="onManualDial()" />
+        <div class="slider-meta">
+          <span>0% Single Substrate</span>
+          <span>50% 2–3 Domain Bridges</span>
+          <span>100% Full 12-to-100 Field Rosetta Stone</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- NLP1 SOURCE INPUT -->
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">NLP1 Source Intent / Raw Concept</span>
+        <button type="button" class="secondary" onclick="loadSampleTopic()">Cycle Sample Topic</button>
+      </div>
+      <textarea id="nlp1Input" oninput="compileAll()">Explain how Ohm's Law (I = V / R) acts as an invariant conservation law across electrical circuits, hydraulic pressure systems, and organizational communication bottlenecks.</textarea>
+    </div>
+  </div>
+
+  <!-- RIGHT COLUMN: G.E.T. DIAGNOSTICS, NLP2 EXPORT & LIVE PREVIEW -->
+  <div>
+    <!-- G.E.T. LIMIT DIAGNOSTICS -->
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">G.E.T. Limit &amp; Impedance Diagnostics</span>
+        <span class="badge" id="diagOverallBadge">NOMINAL</span>
+      </div>
+      <div id="diagContainer"></div>
+    </div>
+
+    <!-- COMPILED NLP2 EXPLICITPROMPT EXPORT -->
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">Compiled ExplicitPrompt (NLP2 Specification)</span>
+        <div class="btn-row" style="margin:0;">
+          <button type="button" onclick="copyNLP2()">Copy NLP2</button>
+          <button type="button" class="secondary" onclick="downloadNLP2()">Download .TXT</button>
+        </div>
+      </div>
+      <pre class="output-box" id="nlp2Output"></pre>
+    </div>
+
+    <!-- DETERMINISTIC LOCAL PREVIEW -->
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">Local Deterministic Shape Preview</span>
+        <span class="badge">CLIENT-SIDE SIMULATION</span>
+      </div>
+      <div class="preview-box" id="livePreview"></div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  const STORAGE_KEY = "genesis_engine_4dial_presets_v1";
+  let isCustomOverride = false;
+  let sampleIndex = 0;
+
+  const SAMPLES = [
+    "Explain how Ohm's Law (I = V / R) acts as an invariant conservation law across electrical circuits, hydraulic pressure systems, and organizational communication bottlenecks.",
+    "Verify whether an instructional load budget stays conserved when a university merges three humanities tracks into cross-listed engineering capstones.",
+    "Instruct an operator how to check static air pressure on a cold-air blower manifold without tearing fabric seams."
+  ];
+
+  const BUILTIN_PRESETS = {
+    "Karpathy / Roemmele 80% Rule (Shop & AI)": {
+      comp: 45, d1: 80, d2: 40, d3: 30, d4: 45, domain: "Aerospace & Mechanics", builtin: true
+    },
+    "IWM Monograph High-Brow (Fuller / Bateson)": {
+      comp: 65, d1: 75, d2: 75, d3: 50, d4: 80, domain: "Electronics & Physics (R, C, L)", builtin: true
+    },
+    "Strict Maintenance Manual (STE 90%)": {
+      comp: 35, d1: 90, d2: 20, d3: 15, d4: 15, domain: "Aerospace & Mechanics", builtin: true
+    },
+    "Formal G.E.T. Proof & RPN Stack (Ph.D.)": {
+      comp: 95, d1: 65, d2: 55, d3: 25, d4: 90, domain: "Software, AI & RPN Stack", builtin: true
+    },
+    "Somatic / Zebu Dual-Use Reframe": {
+      comp: 55, d1: 60, d2: 80, d3: 75, d4: 65, domain: "Somatic & Cognitive Training", builtin: true
+    }
+  };
+
+  function showToast(msg) {
+    const t = document.getElementById("toast");
+    t.textContent = msg;
+    t.style.display = "block";
+    clearTimeout(window._toastTimer);
+    window._toastTimer = setTimeout(() => { t.style.display = "none"; }, 2400);
+  }
+
+  function getCompBand(c) {
+    if (c <= 20) return "ELI5 / Elementary";
+    if (c <= 45) return "7th Grade / Millwright";
+    if (c <= 75) return "High-Brow Generalist";
+    return "Ph.D. / Formal Specialist";
+  }
+
+  function interpolateDials(c) {
+    // Anchor points: [comp, d1, d2, d3, d4]
+    const anchors = [
+      [0,   85, 40, 20, 25],
+      [35,  90, 35, 30, 40],
+      [65,  75, 75, 50, 80],
+      [100, 65, 50, 25, 92]
+    ];
+    let i = 0;
+    while (i < anchors.length - 2 && c > anchors[i + 1][0]) i++;
+    const [c0, a1, a2, a3, a4] = anchors[i];
+    const [c1, b1, b2, b3, b4] = anchors[i + 1];
+    const t = (c - c0) / (c1 - c0);
+    return {
+      d1: Math.round(a1 + (b1 - a1) * t),
+      d2: Math.round(a2 + (b2 - a2) * t),
+      d3: Math.round(a3 + (b3 - a3) * t),
+      d4: Math.round(a4 + (b4 - a4) * t)
+    };
+  }
+
+  document.getElementById("compSlider").addEventListener("input", function () {
+    const c = parseInt(this.value, 10);
+    document.getElementById("compVal").textContent = c;
+    document.getElementById("compLabel").textContent = getCompBand(c);
+    if (!isCustomOverride) {
+      const vals = interpolateDials(c);
+      document.getElementById("dial1").value = vals.d1;
+      document.getElementById("dial2").value = vals.d2;
+      document.getElementById("dial3").value = vals.d3;
+      document.getElementById("dial4").value = vals.d4;
+    }
+    compileAll();
+  });
+
+  function setCompPreset(val) {
+    isCustomOverride = false;
+    updateOverrideBadge();
+    const slider = document.getElementById("compSlider");
+    slider.value = val;
+    slider.dispatchEvent(new Event("input"));
+  }
+
+  function syncDialsToComp() {
+    isCustomOverride = false;
+    updateOverrideBadge();
+    const c = parseInt(document.getElementById("compSlider").value, 10);
+    const vals = interpolateDials(c);
+    document.getElementById("dial1").value = vals.d1;
+    document.getElementById("dial2").value = vals.d2;
+    document.getElementById("dial3").value = vals.d3;
+    document.getElementById("dial4").value = vals.d4;
+    compileAll();
+    showToast("Dials synced to Comprehension Level (" + c + "%)");
+  }
+
+  function onManualDial() {
+    isCustomOverride = true;
+    updateOverrideBadge();
+    compileAll();
+  }
+
+  function snapSTE80() {
+    isCustomOverride = true;
+    updateOverrideBadge();
+    document.getElementById("dial1").value = 80;
+    compileAll();
+    showToast("Dial 1 snapped to 80% Karpathy / Roemmele Rule");
+  }
+
+  function updateOverrideBadge() {
+    const badge = document.getElementById("overrideBadge");
+    if (isCustomOverride) {
+      badge.textContent = "CUSTOM DIAL OVERRIDE ACTIVE";
+      badge.className = "badge badge-warn";
+    } else {
+      badge.textContent = "SYNCED TO RESOLUTION";
+      badge.className = "badge";
+    }
+  }
+
+  function loadSampleTopic() {
+    sampleIndex = (sampleIndex + 1) % SAMPLES.length;
+    document.getElementById("nlp1Input").value = SAMPLES[sampleIndex];
+    compileAll();
+  }
+
+  function runGETDiagnostics(comp, d1, d2, d3, d4) {
+    const items = [];
+    let severity = "NOMINAL";
+
+    // 1. Control Coupling Check (High STE vs Ph.D. Formalism)
+    if (d1 >= 85 && comp >= 80) {
+      severity = "WARN";
+      items.push({
+        level: "warn",
+        title: "CONTROL COUPLING DETECTED (STE >= 85% + Ph.D. >= 80%)",
+        desc: "Strict 20-word active-voice limits collide with multi-clause formal proofs. Lower STE to ~65% or treat formal equations as atomic domain tokens."
+      });
+    }
+
+    // 2. Lexical Brittleness Check (CFE 1982 Failure Mode)
+    if (d1 > 92) {
+      severity = "WARN";
+      items.push({
+        level: "warn",
+        title: "LEXICAL BRITTLENESS WARNING (STE > 92%)",
+        desc: "Approaching pure 900-word dictionary lock (Caterpillar CFE 1982 failure mode). Less than " + (100 - d1) + "% noun headroom remains for specialized domain terms."
+      });
+    }
+
+    // 3. Unanchored Zebu Drift Check
+    if (d1 < 35 && d3 > 70) {
+      severity = "DANGER";
+      items.push({
+        level: "danger",
+        title: "UNANCHORED ZEBU DRIFT (STE < 35% + Zebu > 70%)",
+        desc: "High Milton-model presupposition without syntactic grounding risks hallucination or unverified state-space drift. Raise STE >= 55% to anchor referents."
+      });
+    }
+
+    // 4. Cryptic Compression Check
+    if (d2 > 88 && d4 > 85 && d1 < 45) {
+      if (severity === "NOMINAL") severity = "WARN";
+      items.push({
+        level: "warn",
+        title: "ORACULAR COMPRESSION RISK (Poetry > 88% + Width > 85%)",
+        desc: "High aphoristic density across many fields without STE syntax anchors may obscure verifiable IN->MAP->OUT steps."
+      });
+    }
+
+    // 5. Impedance Match Confirmation
+    if (d1 >= 70 && d1 <= 85) {
+      items.push({
+        level: "ok",
+        title: "OPTIMAL IMPEDANCE WINDOW (STE " + d1 + "% / Headroom " + (100 - d1) + "%)",
+        desc: "Matches the ~80% controlled-language operating band: active voice and condition-before-command are enforced while preserving domain noun bandwidth."
+      });
+    }
+
+    if (items.length === 0) {
+      items.push({
+        level: "ok",
+        title: "IMPEDANCE BALANCED // NO LIMIT VIOLATIONS",
+        desc: "All four orthogonal dials operate within stable G.E.T. structural tolerances."
+      });
+    }
+
+    return { severity, items };
+  }
+
+  function compileAll() {
+    const comp = parseInt(document.getElementById("compSlider").value, 10);
+    const d1 = parseInt(document.getElementById("dial1").value, 10);
+    const d2 = parseInt(document.getElementById("dial2").value, 10);
+    const d3 = parseInt(document.getElementById("dial3").value, 10);
+    const d4 = parseInt(document.getElementById("dial4").value, 10);
+    const domain = document.getElementById("domainLexicon").value;
+    const nlp1 = document.getElementById("nlp1Input").value.trim();
+
+    document.getElementById("d1Val").textContent = d1;
+    document.getElementById("d2Val").textContent = d2;
+    document.getElementById("d3Val").textContent = d3;
+    document.getElementById("d4Val").textContent = d4;
+    document.getElementById("d1Headroom").textContent = "Domain Noun Headroom: " + (100 - d1) + "%";
+
+    // Diagnostics
+    const diag = runGETDiagnostics(comp, d1, d2, d3, d4);
+    const overallBadge = document.getElementById("diagOverallBadge");
+    overallBadge.textContent = diag.severity;
+    overallBadge.className = "badge" + (diag.severity === "WARN" ? " badge-warn" : diag.severity === "DANGER" ? " badge-danger" : "");
+
+    const diagHTML = diag.items.map(item => `
+      <div class="diag-item ${item.level === 'warn' ? 'warn' : item.level === 'danger' ? 'danger' : ''}">
+        <div class="diag-title">${item.title}</div>
+        <div>${item.desc}</div>
+      </div>
+    `).join("");
+    document.getElementById("diagContainer").innerHTML = diagHTML;
+
+    // Build ExplicitPrompt (NLP2)
+    const maxWords = d1 >= 80 ? 20 : d1 >= 60 ? 25 : 35;
+    const bridgeCount = d4 < 25 ? "0 (Single-substrate focus only)" : d4 < 60 ? "2 to 3 adjacent domains" : "5 to 12 cross-domain substrates (full IWM Rosetta Stone)";
+    const poetryRule = d2 < 35
+      ? "Use plain, linear expository statements with zero poetic inversion."
+      : d2 < 70
+      ? "Balance crisp syntax with rhythmic parallelism and explicit IN -> MAP -> OUT structural anchors."
+      : "Use high-compression aphoristic cadence paired with strict RPN / IN -> MAP -> OUT invariants so every line is memorable and testable.";
+    const zebuRule = d3 < 30
+      ? "Use direct literal imperatives; avoid presuppositional framing."
+      : d3 < 65
+      ? "Embed clean Dual-Use Command presuppositions (NLP3 = NLP1 x NLP2) anchored to observable physical or logical actions."
+      : "Deploy layered Zebu Card frame-shifts (cause-effect bridges, complex equivalences, somatic grounding) while keeping target referents explicit.";
+
+    const nlp2Text = [
+      "=== GENESIS ENGINE // EXPLICITPROMPT (NLP2) SPECIFICATION ===",
+      "FORMULA: NLP3 = NLP1 x NLP2 | SUBSTRATE: LOCAL STANDALONE COMPILER",
+      "TARGET RESOLUTION: " + comp + "% (" + getCompBand(comp) + ")",
+      "DOMAIN LEXICON: " + domain + " (Approved Noun Headroom: " + (100 - d1) + "%)",
+      "",
+      "[DIAL 1 — ASD-STE100 DISCIPLINE: " + d1 + "%]",
+      "- Sentence ceiling: <= " + maxWords + " words per sentence.",
+      "- Voice & order: Use active voice. Place condition before command.",
+      "- Lexical binding: Enforce one meaning per term within [" + domain + "]. Do not substitute synonyms for variety.",
+      "- Lists & articles: Keep explicit articles before every noun; use vertical bullet lists for 3+ components.",
+      "",
+      "[DIAL 2 — PROSE AS POETRY: " + d2 + "%]",
+      "- " + poetryRule,
+      "",
+      "[DIAL 3 — ZEBU CARDS / NLP3 OPERATORS: " + d3 + "%]",
+      "- " + zebuRule,
+      "",
+      "[DIAL 4 — CROSS-DOMAIN COMPARATIVES (IWM WIDTH): " + d4 + "%]",
+      "- Invariant bridge width: Map core relation across " + bridgeCount + ".",
+      "",
+      "[G.E.T. LIMIT VERIFICATION]",
+      "- Impedance status: " + diag.severity + " (" + diag.items[0].title + ")",
+      "- Guardrail: Do not mimic STE formatting superficially; verify that every claim preserves the underlying invariant.",
+      "",
+      "[NLP1 SOURCE INTENT]",
+      nlp1 || "(No NLP1 input provided)"
+    ].join("
+");
+
+    document.getElementById("nlp2Output").textContent = nlp2Text;
+
+    // Deterministic Local Shape Preview
+    let preview = [];
+    if (d1 >= 70) {
+      preview.push("CONDITION -> COMMAND (STE " + d1 + "%):");
+      preview.push("If a system drives flow against resistance, measure three quantities: potential (V), flow (I), and opposition (R).");
+    } else {
+      preview.push("EXPOSITORY FRAME (STE " + d1 + "%):");
+      preview.push("Across physical and symbolic networks, flow rate scales directly with driving potential and inversely with systemic resistance.");
+    }
+
+    if (d2 >= 55) {
+      preview.push("
+CADENCE & INVARIANT ANCHOR (Poetry " + d2 + "%):");
+      preview.push("IN: Driving Gradient (V)  -->  MAP: Opposition (R)  -->  OUT: Conserved Throughput (I = V / R).");
+    }
+
+    if (d3 >= 45) {
+      preview.push("
+ZEBU DUAL-USE FRAME (Zebu " + d3 + "%):");
+      preview.push("When you locate the exact point of resistance in any circuit or team, you already hold the lever that restores clean flow.");
+    }
+
+    if (d4 >= 40) {
+      preview.push("
+ISOMORPHIC BRIDGE (" + domain + " | Width " + d4 + "%):");
+      preview.push("- Electronics: Current = Voltage / Resistance");
+      preview.push("- Hydraulics: Flow Rate = Static Pressure / Pipe Friction");
+      if (d4 >= 70) {
+        preview.push("- Scrypt / Org Ops: Verified Execution = Intent Clarity / Abstruction Layers");
+      }
+    }
+
+    document.getElementById("livePreview").textContent = preview.join("
+");
+  }
+
+  function copyNLP2() {
+    const text = document.getElementById("nlp2Output").textContent;
+    navigator.clipboard.writeText(text).then(() => {
+      showToast("Compiled NLP2 ExplicitPrompt copied to clipboard");
+    }).catch(() => {
+      showToast("Clipboard blocked — select text in NLP2 box to copy");
+    });
+  }
+
+  function downloadNLP2() {
+    const text = document.getElementById("nlp2Output").textContent;
+    const blob = new Blob([text], { type: "text/plain;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "genesis_engine_nlp2_prompt.txt";
+    a.click();
+    URL.revokeObjectURL(url);
+    showToast("Downloaded genesis_engine_nlp2_prompt.txt");
+  }
+
+  function getSavedPresets() {
+    try {
+      return JSON.parse(localStorage.getItem(STORAGE_KEY)) || {};
+    } catch (e) {
+      return {};
+    }
+  }
+
+  function refreshPresetDropdown() {
+    const sel = document.getElementById("savedPresetsSelect");
+    const current = sel.value;
+    sel.innerHTML = '<option value="">-- Select Saved or Built-In Preset --</option>';
+
+    const userPresets = getSavedPresets();
+    const userKeys = Object.keys(userPresets);
+    if (userKeys.length > 0) {
+      const grpUser = document.createElement("optgroup");
+      grpUser.label = "User Saved Presets (LocalStorage)";
+      userKeys.forEach(k => {
+        const opt = document.createElement("option");
+        opt.value = "USER::" + k;
+        opt.textContent = k;
+        grpUser.appendChild(opt);
+      });
+      sel.appendChild(grpUser);
+    }
+
+    const grpBuilt = document.createElement("optgroup");
+    grpBuilt.label = "Built-In G.E.T. Calibration Presets";
+    Object.keys(BUILTIN_PRESETS).forEach(k => {
+      const opt = document.createElement("option");
+      opt.value = "BUILTIN::" + k;
+      opt.textContent = k;
+      grpBuilt.appendChild(opt);
+    });
+    sel.appendChild(grpBuilt);
+
+    if (current) sel.value = current;
+  }
+
+  function savePreset() {
+    const name = document.getElementById("presetName").value.trim();
+    if (!name) {
+      showToast("Enter a preset name first");
+      return;
+    }
+    const presets = getSavedPresets();
+    presets[name] = {
+      comp: parseInt(document.getElementById("compSlider").value, 10),
+      d1: parseInt(document.getElementById("dial1").value, 10),
+      d2: parseInt(document.getElementById("dial2").value, 10),
+      d3: parseInt(document.getElementById("dial3").value, 10),
+      d4: parseInt(document.getElementById("dial4").value, 10),
+      domain: document.getElementById("domainLexicon").value,
+      nlp1: document.getElementById("nlp1Input").value
+    };
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(presets));
+    refreshPresetDropdown();
+    document.getElementById("savedPresetsSelect").value = "USER::" + name;
+    showToast("Saved preset: " + name);
+  }
+
+  function loadSelectedPreset() {
+    const val = document.getElementById("savedPresetsSelect").value;
+    if (!val) {
+      showToast("Select a preset from the dropdown first");
+      return;
+    }
+    let data = null;
+    if (val.startsWith("USER::")) {
+      const key = val.slice(6);
+      data = getSavedPresets()[key];
+    } else if (val.startsWith("BUILTIN::")) {
+      const key = val.slice(9);
+      data = BUILTIN_PRESETS[key];
+    }
+    if (!data) return;
+
+    isCustomOverride = true;
+    updateOverrideBadge();
+    document.getElementById("compSlider").value = data.comp;
+    document.getElementById("compVal").textContent = data.comp;
+    document.getElementById("compLabel").textContent = getCompBand(data.comp);
+    document.getElementById("dial1").value = data.d1;
+    document.getElementById("dial2").value = data.d2;
+    document.getElementById("dial3").value = data.d3;
+    document.getElementById("dial4").value = data.d4;
+    if (data.domain) document.getElementById("domainLexicon").value = data.domain;
+    if (data.nlp1) document.getElementById("nlp1Input").value = data.nlp1;
+    compileAll();
+    showToast("Loaded preset");
+  }
+
+  function deleteSelectedPreset() {
+    const val = document.getElementById("savedPresetsSelect").value;
+    if (!val || !val.startsWith("USER::")) {
+      showToast("Only user-saved presets can be deleted");
+      return;
+    }
+    const key = val.slice(6);
+    const presets = getSavedPresets();
+    delete presets[key];
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(presets));
+    refreshPresetDropdown();
+    showToast("Deleted preset: " + key);
+  }
+
+  function resetFactoryDefaults() {
+    isCustomOverride = false;
+    updateOverrideBadge();
+    document.getElementById("domainLexicon").value = "General Systems";
+    setCompPreset(65);
+    showToast("Restored factory calibration (65% High-Brow Generalist)");
+  }
+
+  function exportPresetsJSON() {
+    const presets = getSavedPresets();
+    const blob = new Blob([JSON.stringify(presets, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "genesis_engine_4dial_presets.json";
+    a.click();
+    URL.revokeObjectURL(url);
+    showToast("Exported presets to JSON");
+  }
+
+  function importPresetsJSON(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function (e) {
+      try {
+        const imported = JSON.parse(e.target.result);
+        const existing = getSavedPresets();
+        const merged = Object.assign({}, existing, imported);
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(merged));
+        refreshPresetDropdown();
+        showToast("Imported presets from JSON");
+      } catch (err) {
+        showToast("Invalid JSON preset file");
+      }
+    };
+    reader.readAsText(file);
+  }
+
+  // Initialize
+  refreshPresetDropdown();
+  compileAll();
+</script>
+</body>
+</html>
