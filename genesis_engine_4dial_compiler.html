@@ -60,6 +60,10 @@
       font-size: 0.85rem;
     }
 
+    header a {
+      color: var(--accent);
+    }
+
     .grid-2 {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
@@ -219,20 +223,36 @@
   <div class="wrap">
     <header>
       <div>
-        <h1>GENESIS ENGINE // 4-DIAL NLP3 COMPILER</h1>
-        <div class="meta">Formula: NLP3 = NLP1 x NLP2 &middot; Zero External Network Calls &middot; AlienAPI</div>
+        <h1>GENESIS ENGINE // 4-DIAL NLP3 COMPILER (LAYER 1)</h1>
+        <div class="meta">
+          Formula: NLP3 = NLP1 x NLP2 &middot;
+          <a href="./index.html">Launcher</a> &middot;
+          <a href="./protocol.html">Protocol (Layer 2)</a> &middot;
+          <a href="./model-notes.html">Model Notes (Layer 3)</a>
+        </div>
       </div>
       <div class="meta" id="bandLabel">Target Band: Millwright / 7th Grade (50%)</div>
     </header>
 
     <section class="card">
-      <h2>0. Source Intent (NLP1) &amp; Comprehension Dial</h2>
+      <h2>0. Source Intent (NLP1), Target Adapter &amp; Comprehension Dial</h2>
       <div class="grid-2">
         <div>
           <label for="topicInput">Core Problem / Subject</label>
           <input type="text" id="topicInput" value="Sizing static pressure and airflow without tearing fabric seams" />
           <div class="hint">State the physical, cognitive, or system task directly.</div>
         </div>
+        <div>
+          <label for="modelTarget">Target Model Adapter (Layer 3)</label>
+          <select id="modelTarget">
+            <option value="generic">Generic / Any Model (protocol.html only)</option>
+            <option value="grok">Grok (grok.com - avoid bracket wrappers &amp; guessed norms)</option>
+            <option value="luna">GPT Luna (DuckDuckGo AI Mode - keep low-band prose plain)</option>
+          </select>
+          <div class="hint">Appends Layer 3 adapter reference when a specific model quirk profile is selected.</div>
+        </div>
+      </div>
+      <div class="grid-2">
         <div>
           <div class="dial-row">
             <label for="compSlider" style="margin:0;">Comprehension Level (0% ELI5 to 100% Ph.D.)</label>
@@ -246,10 +266,10 @@
             <button type="button" class="secondary" onclick="setComprehension(95)">Formal (95%)</button>
           </div>
         </div>
-      </div>
-      <div>
-        <label for="nlp1Input">Raw Input / Constraints (NLP1)</label>
-        <textarea id="nlp1Input">Invert pressure-head relationship, check safety margin before over-pressurizing, and map behavior to an auditable rule chain.</textarea>
+        <div>
+          <label for="nlp1Input">Raw Input / Constraints (NLP1)</label>
+          <textarea id="nlp1Input">Invert pressure-head relationship, check safety margin before over-pressurizing, and map behavior to an auditable rule chain.</textarea>
+        </div>
       </div>
     </section>
 
@@ -331,335 +351,4 @@
         <button type="button" class="secondary" onclick="deleteSelectedPreset()">Delete Selected</button>
         <button type="button" class="secondary" onclick="exportPresetsJSON()">Export JSON</button>
         <button type="button" class="secondary" onclick="triggerImportJSON()">Import JSON</button>
-        <input type="file" id="importFileInput" class="file-input-hidden" accept=".json,application/json" onchange="handleImportJSON(event)" />
-      </div>
-    </section>
-  </div>
-
-  <script>
-    const STORAGE_KEY = "alienapi_genesis_4dial_presets_v1";
-
-    function getState() {
-      return {
-        topic: document.getElementById("topicInput").value.trim(),
-        nlp1: document.getElementById("nlp1Input").value.trim(),
-        comp: Number(document.getElementById("compSlider").value),
-        ste: Number(document.getElementById("steSlider").value),
-        poetry: Number(document.getElementById("poetrySlider").value),
-        zebu: Number(document.getElementById("zebuSlider").value),
-        iwm: Number(document.getElementById("iwmSlider").value)
-      };
-    }
-
-    function applyState(s) {
-      if (!s) return;
-      document.getElementById("topicInput").value = s.topic || "";
-      document.getElementById("nlp1Input").value = s.nlp1 || "";
-      document.getElementById("compSlider").value = clamp(Number(s.comp ?? 50), 0, 100);
-      document.getElementById("steSlider").value = clamp(Number(s.ste ?? 65), 0, 100);
-      document.getElementById("poetrySlider").value = clamp(Number(s.poetry ?? 55), 0, 100);
-      document.getElementById("zebuSlider").value = clamp(Number(s.zebu ?? 50), 0, 100);
-      document.getElementById("iwmSlider").value = clamp(Number(s.iwm ?? 60), 0, 100);
-      compileAll();
-    }
-
-    function clamp(n, min, max) {
-      if (Number.isNaN(n)) return min;
-      return Math.max(min, Math.min(max, n));
-    }
-
-    function getBandName(comp) {
-      if (comp < 30) return "ELI5 / Concrete Everyday (" + comp + "%)";
-      if (comp < 65) return "Millwright / 7th Grade Operational (" + comp + "%)";
-      if (comp < 88) return "High-Brow Generalist / Systems (" + comp + "%)";
-      return "Formal Specialist / First-Principles (" + comp + "%)";
-    }
-
-    function setComprehension(val) {
-      const c = clamp(val, 0, 100);
-      document.getElementById("compSlider").value = c;
-      document.getElementById("steSlider").value = clamp(Math.round(45 + c * 0.4), 0, 100);
-      document.getElementById("poetrySlider").value = clamp(Math.round(35 + c * 0.5), 0, 100);
-      document.getElementById("zebuSlider").value = clamp(Math.round(30 + c * 0.45), 0, 100);
-      document.getElementById("iwmSlider").value = clamp(Math.round(40 + c * 0.4), 0, 100);
-      compileAll();
-    }
-
-    function runDiagnostics(s) {
-      const checks = [];
-      const lexiconHeadroom = 100 - s.ste;
-
-      if (s.ste > 92) {
-        checks.push({
-          level: "err",
-          text: "Lexical Brittleness (STE = " + s.ste + "% above 92%): Over-constraining vocabulary starves nuance and forces awkward phrasing."
-        });
-      } else if (lexiconHeadroom < 15) {
-        checks.push({
-          level: "warn",
-          text: "Tight Lexicon Headroom (" + lexiconHeadroom + "% left): Keep specialist terms minimal and explicit."
-        });
-      } else {
-        checks.push({
-          level: "ok",
-          text: "80% / Lexicon Headroom OK: STE is " + s.ste + "% with " + lexiconHeadroom + "% domain headroom."
-        });
-      }
-
-      if (s.zebu > 80 && s.iwm < 30) {
-        checks.push({
-          level: "warn",
-          text: "Unanchored Operator Drift: High Zebu operator dial (" + s.zebu + "%) with low IWM cross-domain grounding (" + s.iwm + "%)."
-        });
-      } else {
-        checks.push({
-          level: "ok",
-          text: "Operator-to-Domain Coupling OK: Zebu (" + s.zebu + "%) and IWM (" + s.iwm + "%) stay within working coupling."
-        });
-      }
-
-      if (s.poetry > 85 && s.ste > 85) {
-        checks.push({
-          level: "warn",
-          text: "High Compression Tension: Both Poetry (" + s.poetry + "%) and STE (" + s.ste + "%) are high; verify clarity on edge cases."
-        });
-      } else {
-        checks.push({
-          level: "ok",
-          text: "Structural Cadence Balanced: Poetry (" + s.poetry + "%) and STE (" + s.ste + "%) remain readable."
-        });
-      }
-
-      return checks;
-    }
-
-    function buildNLP2(s) {
-      const topic = s.topic || "UNKNOWN_SUBJECT";
-      const nlp1 = s.nlp1 || "UNKNOWN_NLP1_CONSTRAINTS";
-      const band = getBandName(s.comp);
-
-      const lines = [
-        "EXPLICIT_PROMPT // NLP3 = NLP1 x NLP2",
-        "TARGET_BAND: " + band,
-        "SUBJECT: " + topic,
-        "DIALS: STE=" + s.ste + "% | POETRY=" + s.poetry + "% | ZEBU=" + s.zebu + "% | IWM=" + s.iwm + "%",
-        "",
-        "FORMATTING_RULES:",
-        "- Output clean plain text only. Do not wrap the response or sections in square brackets or placeholder tags.",
-        "- Write comparisons in words (less than, greater than, less than or equal to, greater than or equal to) rather than math comparison symbols.",
-        "- State explicit units on every measured value, constant, formula variable, and limit (for example: inH2O, psi, Pa, CFM, lb/in, ft, m, kg/m^3, m/s^2).",
-        "- Never invent equipment sizes, fan curves, safety factors, or dimensions when not supplied. List missing inputs explicitly as UNKNOWN.",
-        "",
-        "1. IN (Facts, Constraints, and Unknowns):",
-        "   - Given input (NLP1): " + nlp1,
-        "   - List every unstated measurement, geometry dimension, material rating, leak rate, and blower/equipment spec as UNKNOWN.",
-        "   - State explicit boundary conditions and required units before any calculation.",
-        "",
-        "2. MAP (Inversion and Auditable Rule Chain):",
-        "   - Invert target constraints into required operating limits using explicit units for each symbol.",
-        "   - Build a numbered rule chain applying STE (" + s.ste + "%), poetic cadence (" + s.poetry + "%), and Zebu operator contrast (" + s.zebu + "%).",
-        "   - Where an input is UNKNOWN, show the symbolic formula and required unit rather than substituting guessed defaults.",
-        "",
-        "3. OUT (Verifiable Result, Failure Modes, and IWM Check):",
-        "   - State the conditional result and what exact measurements must be taken to replace each UNKNOWN.",
-        "   - List primary failure modes and physical verification checks with units.",
-        "   - Map cross-domain structural parallels (IWM=" + s.iwm + "%) only where causal mechanisms match without forcing false equivalences."
-      ];
-
-      return lines.join("\n");
-    }
-
-    function compileAll() {
-      const s = getState();
-      document.getElementById("compVal").textContent = s.comp + "%";
-      document.getElementById("steVal").textContent = s.ste + "%";
-      document.getElementById("poetryVal").textContent = s.poetry + "%";
-      document.getElementById("zebuVal").textContent = s.zebu + "%";
-      document.getElementById("iwmVal").textContent = s.iwm + "%";
-      document.getElementById("bandLabel").textContent = "Target Band: " + getBandName(s.comp);
-
-      const diagList = document.getElementById("diagList");
-      diagList.innerHTML = "";
-      const checks = runDiagnostics(s);
-      checks.forEach(function (item) {
-        const li = document.createElement("li");
-        li.className = "diag-item" + (item.level === "warn" ? " warn" : item.level === "err" ? " err" : "");
-        li.textContent = item.text;
-        diagList.appendChild(li);
-      });
-
-      document.getElementById("nlp2Output").value = buildNLP2(s);
-    }
-
-    function setStatus(msg) {
-      document.getElementById("statusBar").textContent = msg;
-    }
-
-    function copyNLP2() {
-      const outEl = document.getElementById("nlp2Output");
-      const text = outEl.value;
-      if (!text) {
-        setStatus("Nothing to copy.");
-        return;
-      }
-
-      if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
-        navigator.clipboard.writeText(text).then(function () {
-          setStatus("Copied NLP2 prompt to clipboard.");
-        }).catch(function () {
-          fallbackCopy(outEl);
-        });
-      } else {
-        fallbackCopy(outEl);
-      }
-    }
-
-    function fallbackCopy(el) {
-      el.focus();
-      el.select();
-      try {
-        document.execCommand("copy");
-        setStatus("Copied NLP2 prompt to clipboard.");
-      } catch (e) {
-        setStatus("Select and copy manually from the output box.");
-      }
-    }
-
-    function downloadNLP2() {
-      const text = document.getElementById("nlp2Output").value || "";
-      const blob = new Blob([text], { type: "text/plain;charset=utf-8" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = "genesis_engine_nlp2_prompt.txt";
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      URL.revokeObjectURL(url);
-      setStatus("Downloaded genesis_engine_nlp2_prompt.txt");
-    }
-
-    function readPresets() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        const parsed = raw ? JSON.parse(raw) : {};
-        return parsed && typeof parsed === "object" ? parsed : {};
-      } catch (e) {
-        return {};
-      }
-    }
-
-    function writePresets(presets, selectedName) {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(presets));
-      refreshPresetDropdown(selectedName);
-    }
-
-    function refreshPresetDropdown(selectedName) {
-      const select = document.getElementById("presetSelect");
-      const presets = readPresets();
-      const names = Object.keys(presets).sort();
-      select.innerHTML = '<option value="">-- Select a saved preset --</option>';
-      names.forEach(function (name) {
-        const opt = document.createElement("option");
-        opt.value = name;
-        opt.textContent = name;
-        if (selectedName && selectedName === name) {
-          opt.selected = true;
-        }
-        select.appendChild(opt);
-      });
-    }
-
-    function savePreset() {
-      const nameInput = document.getElementById("presetName");
-      const selectVal = document.getElementById("presetSelect").value;
-      const name = (nameInput.value || selectVal || "").trim();
-      if (!name) {
-        setStatus("Enter a preset name before saving.");
-        return;
-      }
-      const presets = readPresets();
-      presets[name] = getState();
-      writePresets(presets, name);
-      nameInput.value = name;
-      setStatus("Saved preset: " + name);
-    }
-
-    function loadSelectedPreset() {
-      const name = document.getElementById("presetSelect").value;
-      if (!name) return;
-      const presets = readPresets();
-      if (!presets[name]) {
-        setStatus("Preset not found: " + name);
-        return;
-      }
-      document.getElementById("presetName").value = name;
-      applyState(presets[name]);
-      setStatus("Loaded preset: " + name);
-    }
-
-    function deleteSelectedPreset() {
-      const select = document.getElementById("presetSelect");
-      const name = select.value;
-      if (!name) {
-        setStatus("Select a preset to delete.");
-        return;
-      }
-      const presets = readPresets();
-      delete presets[name];
-      writePresets(presets);
-      setStatus("Deleted preset: " + name);
-    }
-
-    function exportPresetsJSON() {
-      const presets = readPresets();
-      const blob = new Blob([JSON.stringify(presets, null, 2)], { type: "application/json;charset=utf-8" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = "genesis_engine_4dial_presets.json";
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      URL.revokeObjectURL(url);
-      setStatus("Exported presets JSON.");
-    }
-
-    function triggerImportJSON() {
-      document.getElementById("importFileInput").value = "";
-      document.getElementById("importFileInput").click();
-    }
-
-    function handleImportJSON(event) {
-      const file = event.target.files && event.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = function (e) {
-        try {
-          const imported = JSON.parse(String(e.target.result || "{}"));
-          if (!imported || typeof imported !== "object") {
-            setStatus("Invalid JSON preset structure.");
-            return;
-          }
-          const current = readPresets();
-          const merged = Object.assign({}, current, imported);
-          writePresets(merged);
-          setStatus("Imported presets from " + file.name);
-        } catch (err) {
-          setStatus("Could not parse JSON file.");
-        }
-      };
-      reader.readAsText(file);
-    }
-
-    ["topicInput", "nlp1Input", "compSlider", "steSlider", "poetrySlider", "zebuSlider", "iwmSlider"].forEach(function (id) {
-      const el = document.getElementById(id);
-      el.addEventListener("input", compileAll);
-      el.addEventListener("change", compileAll);
-    });
-
-    refreshPresetDropdown();
-    compileAll();
-  </script>
-</body>
-</html>
+        <input type="file" id="importFileInput" class="file-input-hidden" accept=".json,application/json" onchange="handleImportJSON(event)"
