@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AlienAPI — Model Adapter Notes (Layer 3)</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #000000;
+      --panel: #090c0a;
+      --border: #1f3b29;
+      --accent: #00ff66;
+      --warn: #ffcc00;
+      --text: #f3f6f4;
+      --muted: #9eb3a5;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      font-size: 14px;
+      line-height: 1.6;
+      padding: 20px;
+    }
+    .wrap { max-width: 960px; margin: 0 auto; }
+    header, section, footer {
+      border: 1px solid var(--border);
+      background: var(--panel);
+      padding: 18px 20px;
+      margin-bottom: 16px;
+    }
+    header { border-color: var(--accent); }
+    h1 { margin: 0 0 6px 0; font-size: 1.3rem; color: var(--accent); }
+    h2 {
+      margin: 0 0 10px 0;
+      font-size: 1.05rem;
+      color: var(--accent);
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 6px;
+    }
+    a { color: var(--accent); }
+    .tag {
+      display: inline-block;
+      border: 1px solid var(--warn);
+      color: var(--warn);
+      padding: 1px 6px;
+      font-size: 0.8rem;
+      margin-bottom: 8px;
+    }
+    ul { margin: 8px 0 0 18px; padding: 0; }
+    li { margin-bottom: 6px; }
+    code {
+      background: #000000;
+      border: 1px solid var(--border);
+      padding: 1px 5px;
+      color: var(--accent);
+    }
+    .meta { color: var(--muted); font-size: 0.85rem; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <h1>GENESIS ENGINE // MODEL ADAPTER NOTES (LAYER 3)</h1>
+      <div class="meta">
+        Deltas Only &middot; Inherits <a href="./protocol.html">protocol.html (Layer 2)</a> &middot;
+        <a href="./genesis_engine_4dial_compiler.html">4-Dial Compiler</a>
+      </div>
+    </header>
+
+    <section>
+      <h2>How Layer 3 Maintenance Works</h2>
+      <p>
+        This file records <strong>empirical deltas only</strong> observed during live prompt testing.
+        Do not copy full definitions from <a href="./protocol.html">protocol.html</a> or
+        <a href="https://IsoMorphicWordsAndMaths.com">IsoMorphicWordsAndMaths.com</a> here; log only
+        repeatable model quirks and the minimal prompt adjustment that resolves them.
+      </p>
+    </section>
+
+    <section>
+      <h2>Model 1: Grok (grok.com)</h2>
+      <div class="tag">Last Tested: 2026-12-15 &middot; Subject: Fabric Seam Pressure &amp; Airflow</div>
+      <ul>
+        <li><strong>Observed Strengths:</strong> Clean <code>IN -&gt; MAP -&gt; OUT</code> adherence, strong physical intuition (hoop tension <code>T = P x r</code>, Magnehelic/manometer checks, fan-curve intersection).</li>
+        <li><strong>Observed Quirks:</strong>
+          <ul>
+            <li>Tends to substitute common commercial bounce-house norms (<code>1-4 inH2O</code>, <code>800-1200 CFM</code>) when dimensions or blower specs are omitted.</li>
+            <li>May wrap outputs in outer <code>[ ... ]</code> blocks or append accessibility placeholder lines unless explicitly told not to.</li>
+          </ul>
+        </li>
+        <li><strong>Adapter Rule:</strong> Enforce strict <code>UNKNOWN</code> tagging for unprovided geometry/blower curves and prohibit outer bracket wrappers or placeholder footers.</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>Model 2: GPT Luna (DuckDuckGo AI Mode)</h2>
+      <div class="tag">Last Tested: 2026-12-15 &middot; Subject: Fabric Seam Pressure &amp; Airflow (15% ELI5)</div>
+      <ul>
+        <li><strong>Observed Strengths:</strong> High compliance with <code>UNKNOWN</code> rules, explicit SI units (<code>Pa</code>, <code>m^3/s</code>, <code>N/m</code>), spelled-out comparisons, and clean plain-text structure without wrapper brackets.</li>
+        <li><strong>Observed Quirks:</strong>
+          <ul>
+            <li>At low comprehension settings (<code>15% ELI5</code>), still defaults to dense formal lab/test-protocol prose and strict SI-only unit conversions unless told to lead with plain shop intuition.</li>
+            <li>Tends to keep cross-domain IWM transfer minimal (single formula) when <code>IWM</code> is below <code>50%</code>.</li>
+          </ul>
+        </li>
+        <li><strong>Adapter Rule:</strong> For <code>Comprehension</code> below <code>30%</code>, keep <code>STE</code> around <code>35%-45%</code> and instruct the model to explain physical intuition in everyday shop terms first while keeping <code>UNKNOWN</code> tags and practical units (<code>inH2O</code> / <code>CFM</code> alongside SI).</li>
+      </ul>
+    </section>
+
+    <footer class="meta">
+      Maintained via AI Test Deltas &middot; Copyright (c) 2026 David Earl Jones / AlienAPI
+    </footer>
+  </div>
+</body>
+</html>
