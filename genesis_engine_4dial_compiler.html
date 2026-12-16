@@ -120,7 +120,7 @@
     }
 
     textarea.out-box {
-      min-height: 240px;
+      min-height: 260px;
       color: var(--accent);
       border-color: var(--accent-dim);
     }
@@ -392,7 +392,7 @@
       if (s.ste > 92) {
         checks.push({
           level: "err",
-          text: "Lexical Brittleness (STE = " + s.ste + "% > 92%): Over-constraining vocabulary starves nuance and forces awkward phrasing."
+          text: "Lexical Brittleness (STE = " + s.ste + "% above 92%): Over-constraining vocabulary starves nuance and forces awkward phrasing."
         });
       } else if (lexiconHeadroom < 15) {
         checks.push({
@@ -434,27 +434,36 @@
     }
 
     function buildNLP2(s) {
-      const topic = s.topic || "[Unspecified Target System]";
-      const nlp1 = s.nlp1 || "[No NLP1 input provided]";
+      const topic = s.topic || "UNKNOWN_SUBJECT";
+      const nlp1 = s.nlp1 || "UNKNOWN_NLP1_CONSTRAINTS";
       const band = getBandName(s.comp);
 
       const lines = [
-        "[EXPLICIT_PROMPT // NLP3 = NLP1 x NLP2]",
+        "EXPLICIT_PROMPT // NLP3 = NLP1 x NLP2",
         "TARGET_BAND: " + band,
         "SUBJECT: " + topic,
         "DIALS: STE=" + s.ste + "% | POETRY=" + s.poetry + "% | ZEBU=" + s.zebu + "% | IWM=" + s.iwm + "%",
         "",
-        "1. INPUT (NLP1):",
-        "   " + nlp1,
+        "FORMATTING_RULES:",
+        "- Output clean plain text only. Do not wrap the response or sections in square brackets or placeholder tags.",
+        "- Write comparisons in words (less than, greater than, less than or equal to, greater than or equal to) rather than math comparison symbols.",
+        "- State explicit units on every measured value, constant, formula variable, and limit (for example: inH2O, psi, Pa, CFM, lb/in, ft, m, kg/m^3, m/s^2).",
+        "- Never invent equipment sizes, fan curves, safety factors, or dimensions when not supplied. List missing inputs explicitly as UNKNOWN.",
         "",
-        "2. EXECUTION PROTOCOL (IN -> MAP -> OUT):",
-        "   - IN: Isolate facts, constraints, and boundary conditions before proposing solutions.",
-        "   - MAP: Apply STE discipline (" + s.ste + "%), poetic cadence (" + s.poetry + "%), and Zebu contrast (" + s.zebu + "%).",
-        "   - OUT: Deliver a clear, verifiable result with explicit assumptions and failure modes.",
+        "1. IN (Facts, Constraints, and Unknowns):",
+        "   - Given input (NLP1): " + nlp1,
+        "   - List every unstated measurement, geometry dimension, material rating, leak rate, and blower/equipment spec as UNKNOWN.",
+        "   - State explicit boundary conditions and required units before any calculation.",
         "",
-        "3. ISOMORPHIC TRANSFER & VERIFICATION (IWM=" + s.iwm + "%):",
-        "   - Compare structural invariants across domains only where causal mechanisms genuinely align.",
-        "   - State concrete checks or numbers needed to confirm the answer holds in practice."
+        "2. MAP (Inversion and Auditable Rule Chain):",
+        "   - Invert target constraints into required operating limits using explicit units for each symbol.",
+        "   - Build a numbered rule chain applying STE (" + s.ste + "%), poetic cadence (" + s.poetry + "%), and Zebu operator contrast (" + s.zebu + "%).",
+        "   - Where an input is UNKNOWN, show the symbolic formula and required unit rather than substituting guessed defaults.",
+        "",
+        "3. OUT (Verifiable Result, Failure Modes, and IWM Check):",
+        "   - State the conditional result and what exact measurements must be taken to replace each UNKNOWN.",
+        "   - List primary failure modes and physical verification checks with units.",
+        "   - Map cross-domain structural parallels (IWM=" + s.iwm + "%) only where causal mechanisms match without forcing false equivalences."
       ];
 
       return lines.join("\n");
@@ -540,9 +549,9 @@
       }
     }
 
-    function writePresets(presets) {
+    function writePresets(presets, selectedName) {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(presets));
-      refreshPresetDropdown();
+      refreshPresetDropdown(selectedName);
     }
 
     function refreshPresetDropdown(selectedName) {
