@@ -464,10 +464,10 @@
 
     function getModelAdapterLine(target) {
       if (target === "grok") {
-        return "MODEL_ADAPTER (Grok): " + MODEL_NOTES_URL + " — Omit outer bracket wrappers and placeholder footers; mark missing dimensions or blower curves as UNKNOWN.";
+        return "MODEL_ADAPTER (Grok): " + MODEL_NOTES_URL + " - Omit outer bracket wrappers and placeholder footers; mark missing dimensions or blower curves as UNKNOWN.";
       }
       if (target === "luna") {
-        return "MODEL_ADAPTER (GPT Luna): " + MODEL_NOTES_URL + " — Keep low-band explanations concrete and everyday first; pair practical units with SI units and UNKNOWN tags.";
+        return "MODEL_ADAPTER (GPT Luna): " + MODEL_NOTES_URL + " - Keep low-band explanations concrete and everyday first; pair practical units with SI units and UNKNOWN tags.";
       }
       return "MODEL_ADAPTER: Generic (" + MODEL_NOTES_URL + ")";
     }
